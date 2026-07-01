@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="siteTitle">Armada Bersih — Tagihan & Pemetaan Armada Sampah Digital</title>
+<style>
+:root{
+  --bg:#F1F4F0;--bg-panel:#FFFFFF;--ink:#13261C;--ink-soft:#43564A;
+  --primary:#123A2C;--primary-light:#1E5A43;--lime:#AEE05C;--lime-deep:#7CB342;
+  --route:#2D6A8C;--alert:#E8593C;--line:#D7DED4;
+  --display:'Space Grotesk',sans-serif;--body:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.6;-webkit-font-smoothing:antialiased;}
+a{color:inherit;text-decoration:none;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px;}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-0.01em;color:var(--primary);}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--lime-deep);display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.eyebrow::before{content:"";width:7px;height:7px;background:var(--lime);border-radius:2px;display:inline-block;}
+.italic{font-style:italic;color:var(--lime-deep);}
+
+header{position:sticky;top:0;z-index:50;background:rgba(241,244,240,0.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+nav{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;max-width:1180px;margin:0 auto;}
+.logo{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:700;font-size:19px;color:var(--primary);}
+.logo .dot{width:10px;height:10px;background:var(--lime);border-radius:3px;transform:rotate(45deg);}
+.navlinks{display:flex;gap:32px;font-size:14.5px;font-weight:500;color:var(--ink-soft);}
+.navlinks a:hover{color:var(--primary);}
+.navcta{display:flex;align-items:center;gap:14px;}
+.btn{font-family:var(--body);font-weight:600;font-size:14.5px;padding:11px 20px;border-radius:9px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .15s ease,box-shadow .15s ease;}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(18,58,44,.25);}
+.btn-lime{background:var(--lime);color:var(--primary);}
+.btn-lime:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(174,224,92,.4);}
+.btn-ghost{background:transparent;color:var(--primary);border:1.5px solid var(--line);}
+.btn-ghost:hover{border-color:var(--primary);}
+.menu-toggle{display:none;background:none;border:none;font-size:22px;cursor:pointer;color:var(--primary);}
+
+.hero{padding:64px 0 40px;}
+.hero-grid{display:grid;grid-template-columns:1.05fr 0.95fr;gap:56px;align-items:start;}
+.hero h1{font-size:46px;line-height:1.12;margin-bottom:20px;}
+.hero p.lead{color:var(--ink-soft);font-size:17px;max-width:480px;margin-bottom:28px;}
+.hero-actions{display:flex;gap:14px;margin-bottom:18px;flex-wrap:wrap;}
+.trust{font-size:13px;color:var(--ink-soft);display:flex;gap:16px;flex-wrap:wrap;}
+.trust span{display:flex;align-items:center;gap:6px;}
+.trust b{color:var(--primary);}
+
+.checker{background:var(--bg-panel);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 30px 60px -30px rgba(18,58,44,.25);}
+.checker-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.checker-head h3{font-size:16px;color:var(--primary);}
+.checker-head .badge{font-family:var(--mono);font-size:11px;background:var(--bg);border:1px solid var(--line);padding:4px 9px;border-radius:6px;color:var(--ink-soft);}
+.checker-form{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.checker-form select,.checker-form input{flex:1;min-width:160px;padding:12px 14px;border-radius:9px;border:1.5px solid var(--line);font-family:var(--body);font-size:14px;background:var(--bg);color:var(--ink);}
+.checker-form select:focus,.checker-form input:focus{outline:none;border-color:var(--primary-light);}
+.checker-result{border-radius:13px;padding:18px;min-height:138px;background:var(--bg);border:1px dashed var(--line);display:flex;flex-direction:column;justify-content:center;gap:8px;transition:all .25s ease;}
+.checker-result.idle{color:var(--ink-soft);font-size:13.5px;text-align:center;}
+.checker-result.ok{background:#F0FAEA;border:1px solid #C5E8A8;align-items:flex-start;}
+.checker-result.no{background:#FDEDE8;border:1px solid #F3C3B3;align-items:flex-start;}
+.result-status{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:7px;font-weight:600;}
+.result-status.ok-text{color:var(--lime-deep);}
+.result-status.no-text{color:var(--alert);}
+.dot-pulse{width:8px;height:8px;border-radius:50%;display:inline-block;}
+.dot-pulse.ok-dot{background:var(--lime-deep);}
+.dot-pulse.no-dot{background:var(--alert);}
+.result-title{font-family:var(--display);font-weight:700;font-size:17px;color:var(--primary);}
+.result-meta{font-size:13px;color:var(--ink-soft);}
+.result-meta b{color:var(--ink);}
+.checker-footnote{font-size:12px;color:var(--ink-soft);margin-top:10px;}
+
+.stats{padding:36px 0 56px;border-bottom:1px solid var(--line);}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center;}
+.stat-num{font-family:var(--mono);font-size:30px;font-weight:700;color:var(--primary);}
+.stat-label{font-size:13px;color:var(--ink-soft);margin-top:4px;}
+
+section.main-section{padding:88px 0;}
+.section-head{max-width:640px;margin-bottom:52px;}
+.section-head h2{font-size:34px;line-height:1.2;}
+
+.problem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-bottom:36px;}
+.problem-card{background:var(--bg-panel);border:1px solid var(--line);border-radius:16px;padding:26px;}
+.problem-icon{width:38px;height:38px;border-radius:9px;background:#FDEDE8;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:16px;}
+.problem-card h3{font-size:17px;margin-bottom:8px;}
+.problem-card p{font-size:14.5px;color:var(--ink-soft);}
+blockquote{border-left:3px solid var(--lime);padding:18px 24px;font-family:var(--display);font-size:18px;color:var(--primary);background:var(--bg-panel);border-radius:0 12px 12px 0;}
+
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+.feat-card{background:var(--bg-panel);border:1px solid var(--line);border-radius:16px;padding:26px;transition:transform .15s ease,box-shadow .15s ease;}
+.feat-card:hover{transform:translateY(-3px);box-shadow:0 16px 32px -16px rgba(18,58,44,.2);}
+.feat-icon{width:38px;height:38px;border-radius:9px;background:#EAF6E0;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:16px;}
+.feat-card h3{font-size:16.5px;margin-bottom:8px;}
+.feat-card p{font-size:14px;color:var(--ink-soft);}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative;}
+.step{padding:0 22px;position:relative;}
+.step:not(:last-child)::after{content:"";position:absolute;top:24px;right:-11px;width:22px;height:1px;background:var(--line);}
+.step-num{font-family:var(--mono);font-size:13px;color:var(--lime-deep);margin-bottom:10px;}
+.step-icon{width:44px;height:44px;border-radius:11px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:18px;}
+.step h3{font-size:17px;margin-bottom:8px;}
+.step p{font-size:14px;color:var(--ink-soft);}
+
+.aud-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;}
+.aud-card{background:var(--bg-panel);border:1px solid var(--line);border-radius:14px;padding:20px 16px;text-align:center;}
+.aud-icon{font-size:24px;margin-bottom:10px;}
+.aud-card h3{font-size:14.5px;margin-bottom:6px;}
+.aud-card p{font-size:12.5px;color:var(--ink-soft);}
+
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+.test-card{background:var(--bg-panel);border:1px solid var(--line);border-radius:16px;padding:24px;}
+.stars{color:var(--lime-deep);letter-spacing:2px;margin-bottom:14px;font-size:14px;}
+.test-card p{font-size:14.5px;color:var(--ink-soft);margin-bottom:18px;}
+.test-author{display:flex;align-items:center;gap:11px;}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:700;}
+.test-author b{font-size:13.5px;display:block;}
+.test-author span{font-size:12px;color:var(--ink-soft);}
+
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch;}
+.price-card{background:var(--bg-panel);border:1px solid var(--line);border-radius:18px;padding:30px;display:flex;flex-direction:column;}
+.price-card.featured{border:2px solid var(--primary);position:relative;box-shadow:0 24px 48px -24px rgba(18,58,44,.3);}
+.featured-tag{position:absolute;top:-13px;left:30px;background:var(--lime);color:var(--primary);font-family:var(--mono);font-size:11px;font-weight:700;padding:5px 11px;border-radius:7px;}
+.price-card h3{font-size:18px;margin-bottom:6px;}
+.price-amount{font-family:var(--mono);font-size:28px;font-weight:700;color:var(--primary);margin:10px 0 18px;}
+.price-amount span{font-size:13px;color:var(--ink-soft);font-weight:400;}
+.price-list{list-style:none;margin-bottom:24px;flex:1;}
+.price-list li{font-size:13.5px;color:var(--ink-soft);padding:7px 0;display:flex;gap:9px;align-items:flex-start;border-bottom:1px solid var(--line);}
+.price-list li:last-child{border-bottom:none;}
+.price-list li::before{content:"✓";color:var(--lime-deep);font-weight:700;flex-shrink:0;}
+.price-card .btn{width:100%;justify-content:center;}
+
+.cta-band{background:var(--primary);border-radius:24px;padding:60px;text-align:center;color:#fff;margin:0 24px;}
+.cta-band h2{color:#fff;font-size:32px;margin-bottom:14px;}
+.cta-band p{color:#C9DBCF;margin-bottom:26px;max-width:500px;margin-left:auto;margin-right:auto;}
+
+.faq-list{max-width:760px;}
+.faq-item{border-bottom:1px solid var(--line);padding:20px 0;}
+.faq-q{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-family:var(--display);font-weight:600;font-size:16px;color:var(--primary);}
+.faq-q .plus{font-size:20px;font-weight:400;transition:transform .2s ease;color:var(--lime-deep);}
+.faq-item.open .plus{transform:rotate(45deg);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .25s ease;font-size:14.5px;color:var(--ink-soft);}
+.faq-item.open .faq-a{max-height:200px;padding-top:12px;}
+
+footer{padding:64px 0 28px;border-top:1px solid var(--line);}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px;margin-bottom:48px;}
+.footer-grid h4{font-size:13px;color:var(--primary);margin-bottom:14px;}
+.footer-grid ul{list-style:none;}
+.footer-grid li{margin-bottom:9px;}
+.footer-grid a{font-size:13.5px;color:var(--ink-soft);}
+.footer-grid a:hover{color:var(--primary);}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:24px;flex-wrap:wrap;gap:12px;}
+.social{display:flex;gap:14px;}
+
+@media(max-width:880px){
+  .navlinks,.navcta .btn-ghost{display:none;}
+  .menu-toggle{display:block;}
+  .hero-grid,.problem-grid,.feat-grid,.steps,.test-grid,.price-grid{grid-template-columns:1fr;}
+  .aud-grid{grid-template-columns:repeat(2,1fr);}
+  .hero h1{font-size:30px;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .step:not(:last-child)::after{display:none;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .cta-band{padding:40px 24px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo"><span class="dot"></span><span id="nav-brand">Armada Bersih</span></div>
+    <div class="navlinks">
+      <a href="#fitur">Fitur</a>
+      <a href="#cara-kerja">Cara Kerja</a>
+      <a href="#cek-wilayah">Cek Wilayah</a>
+      <a href="#harga">Harga</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="navcta">
+      <a class="btn btn-ghost" href="#">Masuk</a>
+      <a class="btn btn-primary" href="#cek-wilayah" id="nav-cta">Cek Wilayah Saya</a>
+    </div>
+    <button class="menu-toggle" id="menuToggle">☰</button>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="cek-wilayah">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow" id="hero-badge">Layanan Persampahan Digital</div>
+        <h1 id="hero-title">Cek Dulu, Apakah<br>Armada Sudah <span class="italic" id="hero-title-accent">Lewat Wilayahmu?</span></h1>
+        <p class="lead" id="hero-subtitle">Armada Bersih memetakan rute truk sampah secara real-time dan mengubah tagihan retribusi jadi elektronik — sama mudahnya seperti mengecek ketersediaan WiFi sebelum berlangganan.</p>
+        <div class="hero-actions">
+          <a class="btn btn-lime" href="#harga" id="hero-btn1">Mulai Berlangganan</a>
+          <a class="btn btn-ghost" href="#cara-kerja" id="hero-btn2">Lihat Cara Kerjanya</a>
+        </div>
+        <div class="trust" id="hero-trust">
+          <span>✓ <b>Tanpa</b> survei lapangan</span>
+          <span>✓ <b>Hasil</b> instan</span>
+          <span>✓ <b>Gratis</b> dicek</span>
+        </div>
+      </div>
+
+      <div class="checker">
+        <div class="checker-head">
+          <h3>📍 Cek Ketersediaan Armada</h3>
+          <span class="badge">LIVE CHECK</span>
+        </div>
+        <div class="checker-form">
+          <select id="kotaSelect"></select>
+          <select id="kecSelect"><option value="">Pilih Kecamatan</option></select>
+        </div>
+        <button class="btn btn-primary" id="cekBtn" style="width:100%;justify-content:center;margin-bottom:16px;">Cek Wilayah Sekarang</button>
+        <div class="checker-result idle" id="hasil">Pilih kota dan kecamatan untuk melihat apakah armada kami sudah melayani wilayahmu.</div>
+        <p class="checker-footnote">Belum terjangkau? Kami menambah rute baru tiap bulan berdasarkan permintaan wilayah.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="wrap">
+    <div class="stats-grid" id="statsGrid"></div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="main-section" id="masalah">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Masalah</div>
+      <h2 id="problem-title">Tagihan Manual dan Jadwal Sampah yang <span class="italic">Tidak Jelas</span> Bikin Warga Resah</h2>
+    </div>
+    <div class="problem-grid" id="problemGrid"></div>
+    <blockquote id="problem-quote">"Bayangkan menunggu armada sampah tiga hari tanpa kepastian, sementara tagihan tetap datang setiap bulan. Itu yang ingin kami hilangkan."</blockquote>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="main-section" id="fitur">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Fitur Unggulan</div>
+      <h2 id="feat-title">Semua yang Dibutuhkan untuk Kelola Sampah <span class="italic">Secara Digital</span></h2>
+    </div>
+    <div class="feat-grid" id="featGrid"></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="main-section" id="cara-kerja">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Cara Kerja</div>
+      <h2 id="steps-title">Tiga Langkah dari <span class="italic">Cek Wilayah</span> sampai Sampah Terangkut</h2>
+    </div>
+    <div class="steps" id="stepsGrid"></div>
+  </div>
+</section>
+
+<!-- AUDIENCE -->
+<section class="main-section">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Cocok Untuk</div>
+      <h2>Armada Bersih untuk Setiap <span class="italic">Jenis Wilayah</span></h2>
+    </div>
+    <div class="aud-grid">
+      <div class="aud-card"><div class="aud-icon">🏠</div><h3>Rumah Tangga</h3><p>Tagihan bulanan ringan, jadwal jelas</p></div>
+      <div class="aud-card"><div class="aud-icon">🏘️</div><h3>RT/RW & Perumahan</h3><p>Kelola tagihan satu kawasan sekaligus</p></div>
+      <div class="aud-card"><div class="aud-icon">🏪</div><h3>UMKM & Toko</h3><p>Volume sampah lebih besar, rute prioritas</p></div>
+      <div class="aud-card"><div class="aud-icon">🏢</div><h3>Pengelola Apartemen</h3><p>Pemantauan armada untuk banyak unit</p></div>
+      <div class="aud-card"><div class="aud-icon">🏛️</div><h3>Pemerintah Desa</h3><p>Data cakupan wilayah untuk perencanaan</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONI -->
+<section class="main-section" id="testimoni">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Testimoni</div>
+      <h2 id="test-title">Dipercaya Warga di <span class="italic">Berbagai Wilayah</span></h2>
+    </div>
+    <div class="test-grid" id="testGrid"></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="main-section" id="harga">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Harga</div>
+      <h2 id="price-title">Paket Retribusi yang <span class="italic">Transparan</span></h2>
+    </div>
+    <div class="price-grid" id="priceGrid"></div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<div class="wrap" style="margin-bottom:88px;">
+  <div class="cta-band">
+    <h2 id="cta-title">Wilayahmu Sudah Terjangkau?<br>Cek Sekarang Juga.</h2>
+    <p id="cta-sub">Bergabung bersama 42.000+ rumah tangga yang sudah merasakan kemudahan tagihan elektronik dan armada yang bisa dilacak.</p>
+    <a class="btn btn-lime" href="#cek-wilayah" id="cta-btn">Cek Wilayah Saya →</a>
+  </div>
+</div>
+
+<!-- FAQ -->
+<section class="main-section" id="faq">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">FAQ</div>
+      <h2>Pertanyaan yang <span class="italic">Sering Ditanyakan</span></h2>
+    </div>
+    <div class="faq-list" id="faqList"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="logo" style="margin-bottom:14px;"><span class="dot"></span><span id="footer-brand">Armada Bersih</span></div>
+        <p style="font-size:13.5px;color:var(--ink-soft);max-width:260px;" id="footer-tagline">Memetakan armada, menyederhanakan tagihan — satu wilayah dalam satu waktu.</p>
+      </div>
+      <div><h4>Produk</h4><ul><li><a href="#fitur">Fitur</a></li><li><a href="#cara-kerja">Cara Kerja</a></li><li><a href="#harga">Harga</a></li><li><a href="#">Changelog</a></li></ul></div>
+      <div><h4>Perusahaan</h4><ul><li><a href="#">Tentang Kami</a></li><li><a href="#">Blog</a></li><li><a href="#">Karir</a></li><li><a href="#">Press Kit</a></li></ul></div>
+      <div><h4>Bantuan</h4><ul><li><a href="#faq">FAQ</a></li><li><a href="#">Hubungi Kami</a></li><li><a href="#">Kebijakan Privasi</a></li><li><a href="#">Syarat & Ketentuan</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span id="footer-copy">© 2026 Armada Bersih. Hak cipta dilindungi.</span>
+      <div class="social"><a href="#">Instagram</a><a href="#">LinkedIn</a><a href="#">TikTok</a><a href="#">Twitter/X</a></div>
+    </div>
+
+  </div>
+</footer>
+
+<a href="admin.html" id="adminFloatBtn" title="Admin Panel" style="
+  position:fixed;bottom:24px;right:24px;z-index:100;
+  width:38px;height:38px;border-radius:50%;
+  background:rgba(18,58,44,0.07);
+  border:1px solid rgba(18,58,44,0.12);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;color:var(--ink-soft);
+  opacity:0;transition:opacity .3s ease;
+  cursor:pointer;text-decoration:none;
+" onmouseenter="this.style.opacity='1';this.style.background='var(--primary)';this.style.color='#fff';"
+   onmouseleave="this.style.opacity='0';this.style.background='rgba(18,58,44,0.07)';this.style.color='var(--ink-soft)';">⚙</a>
+
+<script>
+// ─── DEFAULT DATA ───────────────────────────────────────────────────
+const DEFAULTS = {
+  brand:'Armada Bersih',
+  hero:{
+    badge:'Layanan Persampahan Digital',
+    title:'Cek Dulu, Apakah Armada Sudah',
+    accent:'Lewat Wilayahmu?',
+    subtitle:'Armada Bersih memetakan rute truk sampah secara real-time dan mengubah tagihan retribusi jadi elektronik — sama mudahnya seperti mengecek ketersediaan WiFi sebelum berlangganan.',
+    btn1:'Mulai Berlangganan',btn2:'Lihat Cara Kerjanya',
+    trust:'Tanpa survei lapangan|Hasil instan|Gratis dicek'
+  },
+  stats:[
+    {num:'214',suffix:'',label:'Armada Beroperasi'},
+    {num:'86',suffix:'',label:'Kecamatan Terjangkau'},
+    {num:'42rb',suffix:'+',label:'Rumah Tangga Terdaftar'},
+    {num:'4.8',suffix:'/5',label:'Rating Kepuasan'}
+  ],
+  problem:{
+    title:'Tagihan Manual dan Jadwal Sampah yang Tidak Jelas Bikin Warga Resah',
+    quote:'"Bayangkan menunggu armada sampah tiga hari tanpa kepastian, sementara tagihan tetap datang setiap bulan. Itu yang ingin kami hilangkan."',
+    cards:[
+      {icon:'🧾',title:'Tagihan Kertas Sering Hilang',desc:'Slip retribusi dibagikan manual dari rumah ke rumah, gampang terselip dan susah dilacak riwayat pembayarannya.'},
+      {icon:'🚛',title:'Armada Datang Tak Terjadwal',desc:'Warga tidak tahu kapan truk sampah akan lewat, sehingga sampah menumpuk atau terlewat berhari-hari.'},
+      {icon:'🗺️',title:'Wilayah Baru Tidak Terdata',desc:'Perumahan dan kawasan baru sering belum masuk rute armada karena tidak ada sistem pendataan wilayah yang jelas.'}
+    ]
+  },
+  features:{
+    title:'Semua yang Dibutuhkan untuk Kelola Sampah Secara Digital',
+    items:[
+      {icon:'🛰️',title:'Pemetaan Armada Real-time',desc:'Lacak posisi truk sampah secara langsung di peta, lengkap dengan estimasi waktu kedatangan ke wilayahmu.'},
+      {icon:'💳',title:'Tagihan Elektronik Otomatis',desc:'Tagihan retribusi dikirim otomatis tiap bulan lewat aplikasi, bisa dibayar langsung tanpa antre.'},
+      {icon:'🔔',title:'Notifikasi Jadwal Pengangkutan',desc:'Dapat pengingat otomatis H-1 sebelum armada datang, sehingga sampah selalu siap diangkut.'},
+      {icon:'📊',title:'Riwayat Pembayaran Lengkap',desc:'Semua bukti bayar tersimpan rapi dan bisa diunduh kapan saja untuk keperluan administrasi.'},
+      {icon:'📍',title:'Pengecekan Cakupan Wilayah',desc:'Cek dalam hitungan detik apakah alamatmu sudah masuk rute layanan, sebelum mendaftar.'},
+      {icon:'📨',title:'Ajukan Wilayah Belum Terjangkau',desc:'Belum ada armada di daerahmu? Ajukan permintaan rute baru langsung dari aplikasi.'}
+    ]
+  },
+  steps:{
+    title:'Tiga Langkah dari Cek Wilayah sampai Sampah Terangkut',
+    items:[
+      {icon:'📍',title:'Cek Wilayah',desc:'Masukkan kota dan kecamatanmu untuk melihat apakah armada sudah melayani rute di sana.'},
+      {icon:'📝',title:'Daftar & Berlangganan',desc:'Pilih paket retribusi sesuai kebutuhan, lalu daftar dalam 2 menit.'},
+      {icon:'✅',title:'Pantau & Bayar',desc:'Lihat posisi armada secara real-time dan bayar tagihan bulanan langsung dari aplikasi.'}
+    ]
+  },
+  testimoni:{
+    title:'Dipercaya Warga di Berbagai Wilayah',
+    items:[
+      {text:'Sebelumnya saya sering lupa bayar retribusi karena slipnya hilang. Sekarang semua otomatis lewat aplikasi, tagihan jadi rapi.',name:'Siti Wulandari',role:'Warga Mertoyudan'},
+      {text:'Sebagai ketua RT, saya bisa pantau tagihan seluruh warga dan jadwal armada dalam satu layar. Sangat membantu rapat bulanan.',name:'Hadi Purnomo',role:'Ketua RT 03, Magelang'},
+      {text:'Toko saya butuh pengangkutan rutin. Sejak pakai Armada Bersih, armada selalu datang sesuai estimasi yang muncul di aplikasi.',name:'Rudi Ananto',role:'Pemilik Toko Kelontong'}
+    ]
+  },
+  pricing:{
+    title:'Paket Retribusi yang Transparan',
+    packages:[
+      {name:'Rumah Tangga',price:'Rp 25.000',period:'/bln',featured:false,features:['Pengangkutan 2x seminggu','Tagihan elektronik','Notifikasi jadwal','Pelacakan armada real-time'],btn:'Pilih Paket'},
+      {name:'Keluarga & UMKM',price:'Rp 55.000',period:'/bln',featured:true,features:['Pengangkutan 4x seminggu','Tagihan elektronik','Notifikasi jadwal','Pelacakan armada real-time','Prioritas rute'],btn:'Pilih Paket'},
+      {name:'RT/RW & Komunitas',price:'Rp 18.000',period:'/unit/bln',featured:false,features:['Pengangkutan terjadwal kawasan','Dasbor tagihan kolektif','Laporan cakupan wilayah','Pelacakan armada real-time'],btn:'Hubungi Kami'}
+    ]
+  },
+  cta:{
+    title:'Wilayahmu Sudah Terjangkau?\nCek Sekarang Juga.',
+    sub:'Bergabung bersama 42.000+ rumah tangga yang sudah merasakan kemudahan tagihan elektronik dan armada yang bisa dilacak.',
+    btn:'Cek Wilayah Saya →'
+  },
+  faq:[
+    {q:'Bagaimana cara mengecek apakah wilayah saya sudah terjangkau armada?',a:'Gunakan fitur "Cek Wilayah" di bagian atas halaman ini. Pilih kota dan kecamatanmu, hasilnya akan muncul dalam hitungan detik.'},
+    {q:'Apa yang terjadi jika wilayah saya belum terjangkau?',a:'Kamu bisa mengajukan permintaan rute baru. Tim kami akan mengevaluasi dan menambahkan armada jika permintaan dari wilayahmu cukup banyak.'},
+    {q:'Apakah tagihan elektronik bisa diunduh sebagai bukti bayar?',a:'Bisa. Setiap transaksi otomatis menghasilkan bukti pembayaran yang bisa diunduh dalam format PDF dari riwayat pembayaran.'},
+    {q:'Apakah saya bisa melihat posisi armada secara langsung?',a:'Ya, posisi armada ditampilkan secara real-time di peta beserta estimasi waktu kedatangan ke wilayahmu.'},
+    {q:'Apakah ada biaya pendaftaran di awal?',a:'Tidak ada. Kamu hanya membayar tagihan bulanan sesuai paket yang dipilih, tanpa biaya pendaftaran tersembunyi.'}
+  ],
+  footer:{tagline:'Memetakan armada, menyederhanakan tagihan — satu wilayah dalam satu waktu.',copy:'© 2026 Armada Bersih. Hak cipta dilindungi.'},
+  wilayah:[
+    {kota:'Kota Magelang',kecamatan:[{nama:'Magelang Tengah',status:'ok',kode:'RT-MGT-02',jadwal:'Selasa, Kamis, Sabtu — 07.00'},{nama:'Magelang Selatan',status:'ok',kode:'RT-MGS-07',jadwal:'Setiap hari — 06.30'},{nama:'Magelang Utara',status:'no'}]},
+    {kota:'Kabupaten Magelang',kecamatan:[{nama:'Mertoyudan',status:'ok',kode:'RT-MTY-04',jadwal:'Senin, Rabu, Jumat — 06.00'},{nama:'Tegalrejo',status:'no'},{nama:'Sawangan',status:'no'},{nama:'Muntilan',status:'ok',kode:'RT-MNT-01',jadwal:'Senin, Kamis — 07.00'}]},
+    {kota:'Kota Semarang',kecamatan:[{nama:'Semarang Tengah',status:'ok',kode:'RT-SMG-03',jadwal:'Setiap hari — 05.30'},{nama:'Banyumanik',status:'ok',kode:'RT-BYM-05',jadwal:'Senin s.d. Sabtu — 06.00'},{nama:'Tembalang',status:'no'}]},
+    {kota:'Kota Yogyakarta',kecamatan:[{nama:'Mergangsan',status:'ok',kode:'RT-YGY-06',jadwal:'Selasa, Kamis, Sabtu — 06.30'},{nama:'Gondokusuman',status:'no'},{nama:'Umbulharjo',status:'no'}]}
+  ],
+  colors:{primary:'#123A2C',lime:'#AEE05C',limeDeep:'#7CB342',alert:'#E8593C'}
+};
+
+function load(key){
+  try{const v=localStorage.getItem('ab_'+key);return v?JSON.parse(v):null;}catch(e){return null;}
+}
+function getData(key){return load(key)||DEFAULTS[key];}
+
+function applyColors(){
+  const c=getData('colors');
+  document.documentElement.style.setProperty('--primary',c.primary);
+  document.documentElement.style.setProperty('--primary-light',c.primary);
+  document.documentElement.style.setProperty('--lime',c.lime);
+  document.documentElement.style.setProperty('--lime-deep',c.limeDeep);
+  document.documentElement.style.setProperty('--alert',c.alert);
+}
+
+function renderPage(){
+  applyColors();
+  const brand=getData('brand');
+  document.getElementById('nav-brand').textContent=brand;
+  document.getElementById('footer-brand').textContent=brand;
+
+  // Hero
+  const h=getData('hero');
+  document.getElementById('hero-badge').innerHTML='<span class="eyebrow-dot"></span>'+h.badge;
+  document.getElementById('hero-title').innerHTML=h.title+'<br><span class="italic" id="hero-title-accent">'+h.accent+'</span>';
+  document.getElementById('hero-subtitle').textContent=h.subtitle;
+  document.getElementById('hero-btn1').textContent=h.btn1;
+  document.getElementById('hero-btn2').textContent=h.btn2;
+  const trustItems=h.trust.split('|');
+  document.getElementById('hero-trust').innerHTML=trustItems.map(t=>`<span>✓ <b>${t}</b></span>`).join('');
+
+  // Stats
+  const stats=getData('stats');
+  document.getElementById('statsGrid').innerHTML=stats.map(s=>`<div><div class="stat-num">${s.num}${s.suffix}</div><div class="stat-label">${s.label}</div></div>`).join('');
+
+  // Problem
+  const prob=getData('problem');
+  document.getElementById('problem-title').textContent=prob.title;
+  document.getElementById('problem-quote').textContent=prob.quote;
+  document.getElementById('problemGrid').innerHTML=prob.cards.map(c=>`<div class="problem-card"><div class="problem-icon">${c.icon}</div><h3>${c.title}</h3><p>${c.desc}</p></div>`).join('');
+
+  // Features
+  const feat=getData('features');
+  document.getElementById('feat-title').textContent=feat.title;
+  document.getElementById('featGrid').innerHTML=feat.items.map(f=>`<div class="feat-card"><div class="feat-icon">${f.icon}</div><h3>${f.title}</h3><p>${f.desc}</p></div>`).join('');
+
+  // Steps
+  const steps=getData('steps');
+  document.getElementById('steps-title').textContent=steps.title;
+  document.getElementById('stepsGrid').innerHTML=steps.items.map((s,i)=>`<div class="step"><div class="step-num">LANGKAH 0${i+1}</div><div class="step-icon">${s.icon}</div><h3>${s.title}</h3><p>${s.desc}</p></div>`).join('');
+
+  // Testimoni
+  const test=getData('testimoni');
+  document.getElementById('test-title').textContent=test.title;
+  document.getElementById('testGrid').innerHTML=test.items.map(t=>`<div class="test-card"><div class="stars">★★★★★</div><p>${t.text}</p><div class="test-author"><div class="avatar">${t.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</div><div><b>${t.name}</b><span>${t.role}</span></div></div></div>`).join('');
+
+  // Pricing
+  const pricing=getData('pricing');
+  document.getElementById('price-title').textContent=pricing.title;
+  document.getElementById('priceGrid').innerHTML=pricing.packages.map(p=>`
+    <div class="price-card${p.featured?' featured':''}">
+      ${p.featured?'<span class="featured-tag">✦ Paling Dipilih</span>':''}
+      <h3>${p.name}</h3>
+      <div class="price-amount">${p.price}<span>${p.period}</span></div>
+      <ul class="price-list">${p.features.map(f=>`<li>${f}</li>`).join('')}</ul>
+      <a class="btn ${p.featured?'btn-primary':'btn-ghost'}" href="#">${p.btn}</a>
+    </div>`).join('');
+
+  // CTA
+  const cta=getData('cta');
+  document.getElementById('cta-title').innerHTML=cta.title.replace('\n','<br>');
+  document.getElementById('cta-sub').textContent=cta.sub;
+  document.getElementById('cta-btn').textContent=cta.btn;
+
+  // FAQ
+  const faq=getData('faq');
+  document.getElementById('faqList').innerHTML=faq.map(f=>`
+    <div class="faq-item">
+      <div class="faq-q"><span>${f.q}</span><span class="plus">+</span></div>
+      <div class="faq-a">${f.a}</div>
+    </div>`).join('');
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    item.querySelector('.faq-q').addEventListener('click',()=>{
+      const o=item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+      if(!o)item.classList.add('open');
+    });
+  });
+
+  // Footer
+  const footer=getData('footer');
+  document.getElementById('footer-tagline').textContent=footer.tagline;
+  document.getElementById('footer-copy').textContent=footer.copy;
+
+  // Wilayah checker
+  const wilayah=getData('wilayah');
+  const kotaSelect=document.getElementById('kotaSelect');
+  kotaSelect.innerHTML='<option value="">Pilih Kota/Kabupaten</option>'+wilayah.map(w=>`<option value="${w.kota}">${w.kota}</option>`).join('');
+  kotaSelect.addEventListener('change',()=>{
+    const found=wilayah.find(w=>w.kota===kotaSelect.value);
+    const kecSelect=document.getElementById('kecSelect');
+    kecSelect.innerHTML='<option value="">Pilih Kecamatan</option>';
+    if(found)found.kecamatan.forEach(k=>{
+      const o=document.createElement('option');
+      o.value=k.nama;o.dataset.status=k.status;
+      if(k.kode)o.dataset.kode=k.kode;
+      if(k.jadwal)o.dataset.jadwal=k.jadwal;
+      o.textContent=k.nama;kecSelect.appendChild(o);
+    });
+    document.getElementById('hasil').className='checker-result idle';
+    document.getElementById('hasil').textContent='Pilih kecamatan untuk melihat status armada.';
+  });
+  document.getElementById('cekBtn').addEventListener('click',()=>{
+    const ko=kotaSelect.value;
+    const kecEl=document.getElementById('kecSelect');
+    const opt=kecEl.options[kecEl.selectedIndex];
+    const kec=kecEl.value;
+    const hasil=document.getElementById('hasil');
+    if(!ko||!kec){hasil.className='checker-result idle';hasil.textContent='Pilih kota dan kecamatan terlebih dahulu.';return;}
+    if(opt.dataset.status==='ok'){
+      hasil.className='checker-result ok';
+      hasil.innerHTML=`<div class="result-status ok-text"><span class="dot-pulse ok-dot"></span>Wilayah Terjangkau</div>
+        <div class="result-title">${kec}, ${ko}</div>
+        <div class="result-meta">Kode rute: <b>${opt.dataset.kode}</b> · Jadwal: <b>${opt.dataset.jadwal}</b></div>`;
+    } else {
+      hasil.className='checker-result no';
+      hasil.innerHTML=`<div class="result-status no-text"><span class="dot-pulse no-dot"></span>Belum Terjangkau</div>
+        <div class="result-title">${kec}, ${ko}</div>
+        <div class="result-meta">Armada belum melayani rute di wilayah ini saat ini.</div>
+        <div class="result-meta"><b>Ajukan rute baru</b> agar wilayahmu masuk prioritas perluasan berikutnya.</div>`;
+    }
+  });
+}
+
+renderPage();
+
+// Mobile nav
+document.getElementById('menuToggle').addEventListener('click',()=>{
+  const links=document.querySelector('.navlinks');
+  const vis=links.style.display==='flex';
+  links.style.cssText=vis?'display:none':'display:flex;position:fixed;top:64px;left:0;right:0;flex-direction:column;background:var(--bg);padding:20px 24px;border-bottom:1px solid var(--line);z-index:100;';
+});
+</script>
+</body>
+</html>

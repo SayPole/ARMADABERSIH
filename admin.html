@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Armada Bersih — Admin Panel</title>
+<style>
+:root{
+  --bg:#F1F4F0;--panel:#fff;--ink:#13261C;--ink-soft:#43564A;
+  --primary:#123A2C;--lime:#AEE05C;--lime-deep:#7CB342;
+  --alert:#E8593C;--line:#D7DED4;--sidebar:220px;
+  --display:'Space Grotesk',sans-serif;--body:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;-webkit-font-smoothing:antialiased;}
+h1,h2,h3,h4{font-family:var(--display);font-weight:700;color:var(--primary);}
+input,select,textarea,button{font-family:var(--body);font-size:14px;}
+
+/* ── LOGIN ── */
+#loginScreen{position:fixed;inset:0;background:var(--primary);display:flex;align-items:center;justify-content:center;z-index:999;}
+.login-box{background:#fff;border-radius:20px;padding:44px 40px;width:360px;text-align:center;}
+.login-logo{display:flex;align-items:center;justify-content:center;gap:9px;font-family:var(--display);font-weight:700;font-size:20px;color:var(--primary);margin-bottom:8px;}
+.login-logo .dot{width:10px;height:10px;background:var(--lime);border-radius:3px;transform:rotate(45deg);}
+.login-sub{font-size:13px;color:var(--ink-soft);margin-bottom:28px;}
+.login-box input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:9px;margin-bottom:12px;color:var(--ink);}
+.login-box input:focus{outline:none;border-color:var(--primary);}
+.login-btn{width:100%;padding:13px;background:var(--primary);color:#fff;border:none;border-radius:9px;font-family:var(--display);font-weight:600;font-size:15px;cursor:pointer;}
+.login-btn:hover{background:var(--lime-deep);}
+.login-err{color:var(--alert);font-size:13px;margin-top:10px;display:none;}
+
+/* ── SHELL ── */
+#adminShell{display:none;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar);background:var(--primary);color:#fff;display:flex;flex-direction:column;z-index:10;overflow-y:auto;}
+.sb-brand{display:flex;align-items:center;gap:8px;padding:22px 18px;font-family:var(--display);font-weight:700;font-size:16px;border-bottom:1px solid rgba(255,255,255,.1);}
+.sb-brand .dot{width:9px;height:9px;background:var(--lime);border-radius:2px;transform:rotate(45deg);}
+.sb-label{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);padding:16px 18px 6px;}
+.sb-item{display:flex;align-items:center;gap:10px;padding:11px 18px;font-size:13.5px;color:rgba(255,255,255,.75);cursor:pointer;border-left:3px solid transparent;transition:all .15s;}
+.sb-item:hover{background:rgba(255,255,255,.08);color:#fff;}
+.sb-item.active{background:rgba(174,224,92,.15);color:var(--lime);border-left-color:var(--lime);}
+.sb-spacer{flex:1;}
+
+/* ── TOPBAR ── */
+.topbar{position:fixed;left:var(--sidebar);right:0;top:0;height:58px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:9;}
+.topbar h2{font-size:17px;color:var(--primary);}
+.topbar-right{display:flex;gap:12px;}
+.btn{padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-family:var(--display);font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;transition:all .15s;}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-primary:hover{opacity:.9;}
+.btn-lime{background:var(--lime);color:var(--primary);}
+.btn-lime:hover{opacity:.9;}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);}
+.btn-ghost:hover{border-color:var(--primary);}
+.btn-danger{background:#FDEDE8;color:var(--alert);border:none;}
+.btn-danger:hover{background:var(--alert);color:#fff;}
+.btn-sm{padding:6px 12px;font-size:12.5px;}
+
+/* ── CONTENT ── */
+.content{margin-left:var(--sidebar);margin-top:58px;padding:32px 28px;min-height:calc(100vh - 58px);}
+.page{display:none;}
+.page.active{display:block;}
+
+/* ── CARDS & FORM ── */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:20px;}
+.card-title{font-size:15px;color:var(--primary);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:12.5px;color:var(--ink-soft);margin-bottom:6px;font-weight:500;}
+.field input,.field textarea,.field select{width:100%;padding:10px 13px;border:1.5px solid var(--line);border-radius:8px;color:var(--ink);background:#fff;}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--primary);}
+.field textarea{resize:vertical;min-height:80px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+.hint{font-size:11.5px;color:var(--ink-soft);margin-top:4px;}
+
+/* ── REPEATER ── */
+.repeater-item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px;position:relative;}
+.repeater-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.repeater-header span{font-weight:600;font-size:13.5px;color:var(--primary);}
+.add-btn{margin-top:8px;width:100%;padding:11px;background:var(--bg);border:1.5px dashed var(--line);border-radius:8px;color:var(--ink-soft);cursor:pointer;font-size:13px;}
+.add-btn:hover{border-color:var(--primary);color:var(--primary);}
+
+/* ── DASHBOARD ── */
+.dash-welcome{background:var(--primary);border-radius:14px;padding:28px;color:#fff;margin-bottom:20px;}
+.dash-welcome h2{color:#fff;font-size:22px;margin-bottom:6px;}
+.dash-welcome p{color:#C9DBCF;font-size:13.5px;}
+.dash-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+.dash-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;cursor:pointer;}
+.dash-card:hover{border-color:var(--primary);}
+.dash-card .icon{font-size:22px;margin-bottom:8px;}
+.dash-card h3{font-size:14px;margin-bottom:4px;}
+.dash-card p{font-size:12.5px;color:var(--ink-soft);}
+.how-to{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;}
+.how-to h3{font-size:15px;margin-bottom:14px;}
+.how-to ol{padding-left:20px;}
+.how-to li{font-size:13.5px;color:var(--ink-soft);margin-bottom:8px;line-height:1.6;}
+.how-to b{color:var(--primary);}
+
+/* ── WILAYAH ── */
+.wilayah-kota-block{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:16px;overflow:hidden;}
+.wkota-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;cursor:pointer;border-bottom:1px solid var(--line);}
+.wkota-header span{font-weight:600;font-size:14px;color:var(--primary);}
+.wkota-body{padding:16px 18px;}
+.wkec-row{display:grid;grid-template-columns:1fr 120px 1fr 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);}
+.wkec-row:last-child{border-bottom:none;}
+.wkec-row input,.wkec-row select{padding:7px 10px;border:1.5px solid var(--line);border-radius:7px;color:var(--ink);}
+.wkec-row input:focus,.wkec-row select:focus{outline:none;border-color:var(--primary);}
+.badge-ok{background:#EAF6E0;color:var(--lime-deep);padding:3px 9px;border-radius:5px;font-size:11.5px;font-weight:600;}
+.badge-no{background:#FDEDE8;color:var(--alert);padding:3px 9px;border-radius:5px;font-size:11.5px;font-weight:600;}
+
+/* ── COLOR SWATCH ── */
+.swatch-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.swatch-row label{width:140px;font-size:13px;color:var(--ink-soft);}
+.swatch-row input[type=color]{width:44px;height:36px;border:none;border-radius:7px;cursor:pointer;padding:2px;}
+.swatch-row .hex-input{width:110px;padding:8px 11px;border:1.5px solid var(--line);border-radius:7px;color:var(--ink);font-family:var(--mono);font-size:13px;}
+.swatch-row .hex-input:focus{outline:none;border-color:var(--primary);}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:28px;right:28px;background:var(--primary);color:#fff;padding:13px 22px;border-radius:10px;font-size:13.5px;transform:translateY(80px);opacity:0;transition:all .3s ease;z-index:999;}
+#toast.show{transform:translateY(0);opacity:1;}
+
+@media(max-width:768px){.sidebar{width:60px;}.sb-item span,.sb-label,.sb-brand span{display:none;}.content{margin-left:60px;}.topbar{left:60px;}.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}.dash-cards{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo"><span class="dot"></span>Armada Bersih</div>
+    <div class="login-sub">Admin Panel</div>
+    <input type="text" id="loginUser" placeholder="Username" autocomplete="username">
+    <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password">
+    <button class="login-btn" onclick="doLogin()">Masuk →</button>
+    <div class="login-err" id="loginErr">❌ Username atau password salah.</div>
+  </div>
+</div>
+
+<!-- ADMIN SHELL -->
+<div id="adminShell">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-brand"><span class="dot"></span><span>Armada Bersih</span></div>
+  <div class="sb-label">Dashboard</div>
+  <div class="sb-item active" onclick="nav('dashboard')"><span>🏠</span><span>Dashboard</span></div>
+  <div class="sb-label">Konten</div>
+  <div class="sb-item" onclick="nav('hero')"><span>🦸</span><span>Hero Section</span></div>
+  <div class="sb-item" onclick="nav('stats')"><span>📊</span><span>Statistik</span></div>
+  <div class="sb-item" onclick="nav('problem')"><span>⚠️</span><span>Problem Section</span></div>
+  <div class="sb-item" onclick="nav('fitur')"><span>✨</span><span>Fitur</span></div>
+  <div class="sb-item" onclick="nav('steps')"><span>👣</span><span>Cara Kerja</span></div>
+  <div class="sb-item" onclick="nav('testimoni')"><span>💬</span><span>Testimoni</span></div>
+  <div class="sb-item" onclick="nav('harga')"><span>💰</span><span>Harga</span></div>
+  <div class="sb-item" onclick="nav('cta')"><span>🎯</span><span>CTA & Footer</span></div>
+  <div class="sb-item" onclick="nav('faq')"><span>❓</span><span>FAQ</span></div>
+  <div class="sb-label">Operasional</div>
+  <div class="sb-item" onclick="nav('wilayah')"><span>🗺️</span><span>Manajemen Wilayah</span></div>
+  <div class="sb-label">Tampilan</div>
+  <div class="sb-item" onclick="nav('warna')"><span>🎨</span><span>Warna & Tema</span></div>
+  <div class="sb-label">Akun</div>
+  <div class="sb-item" onclick="nav('password')"><span>🔐</span><span>Ubah Password</span></div>
+  <div class="sb-spacer"></div>
+  <div class="sb-item" onclick="doLogout()"><span>🚪</span><span>Keluar</span></div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <h2 id="topTitle">Dashboard</h2>
+  <div class="topbar-right">
+    <a href="index.html" target="_blank" class="btn btn-ghost">👁️ Preview</a>
+    <button class="btn btn-lime" onclick="saveAll()">💾 Simpan Semua</button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="dash-welcome">
+      <h2>Selamat Datang! 👋</h2>
+      <p>Kelola semua konten landing page Armada Bersih dari sini.</p>
+    </div>
+    <div class="dash-cards">
+      <div class="dash-card" onclick="nav('hero')"><div class="icon">🦸</div><h3>Hero Section</h3><p>Judul, subtitle, CTA</p></div>
+      <div class="dash-card" onclick="nav('fitur')"><div class="icon">✨</div><h3>Fitur</h3><p>Dapat ditambah/hapus</p></div>
+      <div class="dash-card" onclick="nav('testimoni')"><div class="icon">💬</div><h3>Testimoni</h3><p>Dapat ditambah/hapus</p></div>
+      <div class="dash-card" onclick="nav('wilayah')"><div class="icon">🗺️</div><h3>Manajemen Wilayah</h3><p>Kota, kecamatan, rute armada</p></div>
+      <div class="dash-card" onclick="nav('harga')"><div class="icon">💰</div><h3>Paket Harga</h3><p>3 paket retribusi</p></div>
+      <div class="dash-card" onclick="nav('warna')"><div class="icon">🎨</div><h3>Warna & Tema</h3><p>Sesuaikan identitas visual</p></div>
+    </div>
+    <div class="how-to">
+      <h3>🚀 Cara Menggunakan Admin Panel</h3>
+      <ol>
+        <li>Pilih section yang ingin diedit dari <b>menu sidebar kiri</b></li>
+        <li>Ubah konten sesuai kebutuhan</li>
+        <li>Klik <b>"Simpan Semua"</b> di pojok kanan atas</li>
+        <li>Klik <b>"Preview"</b> untuk melihat hasilnya di landing page</li>
+        <li>Perubahan tersimpan otomatis di browser (localStorage)</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="page" id="page-hero">
+    <div class="card">
+      <div class="card-title">🦸 Hero Section</div>
+      <div class="field"><label>Badge Text (eyebrow)</label><input type="text" id="h-badge"></div>
+      <div class="grid-2">
+        <div class="field"><label>Judul Utama (baris 1-2)</label><input type="text" id="h-title"></div>
+        <div class="field"><label>Judul Aksen (teks hijau italic)</label><input type="text" id="h-accent"></div>
+      </div>
+      <div class="field"><label>Subtitle / Deskripsi</label><textarea id="h-subtitle"></textarea></div>
+      <div class="grid-2">
+        <div class="field"><label>Teks Tombol Utama</label><input type="text" id="h-btn1"></div>
+        <div class="field"><label>Teks Tombol Sekunder</label><input type="text" id="h-btn2"></div>
+      </div>
+      <div class="field"><label>Catatan kepercayaan (pisah dengan |)</label><input type="text" id="h-trust"><div class="hint">Contoh: Tanpa survei lapangan|Hasil instan|Gratis dicek</div></div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="page" id="page-stats">
+    <div class="card">
+      <div class="card-title">📊 Statistik</div>
+      <div class="grid-4" id="statsForm"></div>
+    </div>
+  </div>
+
+  <!-- PROBLEM -->
+  <div class="page" id="page-problem">
+    <div class="card">
+      <div class="card-title">⚠️ Problem Section</div>
+      <div class="field"><label>Judul Section</label><input type="text" id="prob-title"></div>
+      <div class="field"><label>Kutipan (blockquote)</label><textarea id="prob-quote"></textarea></div>
+      <div class="card-title" style="margin-top:8px;">Kartu Masalah</div>
+      <div id="probCardsForm"></div>
+    </div>
+  </div>
+
+  <!-- FITUR -->
+  <div class="page" id="page-fitur">
+    <div class="card">
+      <div class="card-title">✨ Fitur Unggulan</div>
+      <div class="field"><label>Judul Section Fitur</label><input type="text" id="feat-title-inp"></div>
+      <div class="card-title">Daftar Fitur <small style="font-weight:400;color:var(--ink-soft);">Bisa ditambah/hapus</small></div>
+      <div id="featList"></div>
+      <button class="add-btn" onclick="addFeat()">+ Tambah Fitur</button>
+    </div>
+  </div>
+
+  <!-- STEPS -->
+  <div class="page" id="page-steps">
+    <div class="card">
+      <div class="card-title">👣 Cara Kerja</div>
+      <div class="field"><label>Judul Section</label><input type="text" id="steps-title-inp"></div>
+      <div id="stepsForm"></div>
+    </div>
+  </div>
+
+  <!-- TESTIMONI -->
+  <div class="page" id="page-testimoni">
+    <div class="card">
+      <div class="card-title">💬 Testimoni</div>
+      <div class="field"><label>Judul Section</label><input type="text" id="test-title-inp"></div>
+      <div class="card-title">Daftar Testimoni <small style="font-weight:400;color:var(--ink-soft);">Bisa ditambah/hapus</small></div>
+      <div id="testList"></div>
+      <button class="add-btn" onclick="addTest()">+ Tambah Testimoni</button>
+    </div>
+  </div>
+
+  <!-- HARGA -->
+  <div class="page" id="page-harga">
+    <div class="card">
+      <div class="card-title">💰 Harga</div>
+      <div class="field"><label>Judul Section</label><input type="text" id="price-title-inp"></div>
+      <div id="pricePkgs"></div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="page" id="page-cta">
+    <div class="card">
+      <div class="card-title">🎯 CTA & Footer</div>
+      <div class="card-title" style="font-size:13px;margin-top:4px;">CTA Final Section</div>
+      <div class="field"><label>Judul CTA</label><textarea id="cta-title-inp" style="height:60px;"></textarea></div>
+      <div class="field"><label>Subtitle CTA</label><textarea id="cta-sub-inp"></textarea></div>
+      <div class="field"><label>Teks Tombol CTA</label><input type="text" id="cta-btn-inp"></div>
+      <div class="card-title" style="font-size:13px;margin-top:12px;">Footer</div>
+      <div class="field"><label>Tagline Footer</label><input type="text" id="footer-tagline-inp"></div>
+      <div class="field"><label>Copyright</label><input type="text" id="footer-copy-inp"></div>
+      <div class="field"><label>Nama Brand (tampil di nav & footer)</label><input type="text" id="brand-inp"></div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="page" id="page-faq">
+    <div class="card">
+      <div class="card-title">❓ FAQ</div>
+      <div class="card-title">Daftar FAQ <small style="font-weight:400;color:var(--ink-soft);">Bisa ditambah/hapus</small></div>
+      <div id="faqForm"></div>
+      <button class="add-btn" onclick="addFaq()">+ Tambah FAQ</button>
+    </div>
+  </div>
+
+  <!-- WILAYAH -->
+  <div class="page" id="page-wilayah">
+    <div class="card">
+      <div class="card-title">🗺️ Manajemen Wilayah & Rute Armada</div>
+      <p style="font-size:13px;color:var(--ink-soft);margin-bottom:18px;">Kelola kota, kecamatan, status cakupan, kode rute, dan jadwal armada. Status <span class="badge-ok">OK</span> = wilayah terjangkau, <span class="badge-no">Belum</span> = belum terjangkau.</p>
+      <div id="wilayahBlocks"></div>
+      <button class="add-btn" onclick="addKota()">+ Tambah Kota/Kabupaten</button>
+    </div>
+  </div>
+
+  <!-- WARNA -->
+  <div class="page" id="page-warna">
+    <div class="card">
+      <div class="card-title">🎨 Warna & Tema</div>
+      <div id="colorForm"></div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="resetColors()">↺ Reset ke Default</button>
+    </div>
+  </div>
+
+  <!-- PASSWORD -->
+  <div class="page" id="page-password">
+    <div class="card">
+      <div class="card-title">🔐 Ubah Akun Admin</div>
+      <div class="field"><label>Username Baru</label><input type="text" id="new-user" autocomplete="new-password"></div>
+      <div class="field"><label>Password Baru</label><input type="password" id="new-pass" autocomplete="new-password"></div>
+      <div class="field"><label>Konfirmasi Password</label><input type="password" id="new-pass2" autocomplete="new-password"></div>
+      <button class="btn btn-primary" onclick="savePassword()">Simpan Kredensial</button>
+      <div id="passMsg" style="margin-top:10px;font-size:13px;"></div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+</div><!-- /adminShell -->
+
+<div id="toast">✓ Semua perubahan berhasil disimpan!</div>
+
+<script>
+// ─── DEFAULTS (same as index.html) ──────────────────────────────────
+const DEFAULTS = {
+  brand:'Armada Bersih',
+  hero:{badge:'Layanan Persampahan Digital',title:'Cek Dulu, Apakah Armada Sudah',accent:'Lewat Wilayahmu?',subtitle:'Armada Bersih memetakan rute truk sampah secara real-time dan mengubah tagihan retribusi jadi elektronik — sama mudahnya seperti mengecek ketersediaan WiFi sebelum berlangganan.',btn1:'Mulai Berlangganan',btn2:'Lihat Cara Kerjanya',trust:'Tanpa survei lapangan|Hasil instan|Gratis dicek'},
+  stats:[{num:'214',suffix:'',label:'Armada Beroperasi'},{num:'86',suffix:'',label:'Kecamatan Terjangkau'},{num:'42rb',suffix:'+',label:'Rumah Tangga Terdaftar'},{num:'4.8',suffix:'/5',label:'Rating Kepuasan'}],
+  problem:{title:'Tagihan Manual dan Jadwal Sampah yang Tidak Jelas Bikin Warga Resah',quote:'"Bayangkan menunggu armada sampah tiga hari tanpa kepastian, sementara tagihan tetap datang setiap bulan. Itu yang ingin kami hilangkan."',cards:[{icon:'🧾',title:'Tagihan Kertas Sering Hilang',desc:'Slip retribusi dibagikan manual dari rumah ke rumah, gampang terselip dan susah dilacak.'},{icon:'🚛',title:'Armada Datang Tak Terjadwal',desc:'Warga tidak tahu kapan truk sampah akan lewat, sehingga sampah menumpuk berhari-hari.'},{icon:'🗺️',title:'Wilayah Baru Tidak Terdata',desc:'Perumahan baru sering belum masuk rute armada karena tidak ada sistem pendataan yang jelas.'}]},
+  features:{title:'Semua yang Dibutuhkan untuk Kelola Sampah Secara Digital',items:[{icon:'🛰️',title:'Pemetaan Armada Real-time',desc:'Lacak posisi truk sampah secara langsung di peta, lengkap dengan estimasi waktu kedatangan.'},{icon:'💳',title:'Tagihan Elektronik Otomatis',desc:'Tagihan retribusi dikirim otomatis tiap bulan lewat aplikasi, bisa dibayar langsung tanpa antre.'},{icon:'🔔',title:'Notifikasi Jadwal Pengangkutan',desc:'Dapat pengingat otomatis H-1 sebelum armada datang.'},{icon:'📊',title:'Riwayat Pembayaran Lengkap',desc:'Semua bukti bayar tersimpan rapi dan bisa diunduh kapan saja.'},{icon:'📍',title:'Pengecekan Cakupan Wilayah',desc:'Cek dalam hitungan detik apakah alamatmu sudah masuk rute layanan.'},{icon:'📨',title:'Ajukan Wilayah Belum Terjangkau',desc:'Belum ada armada di daerahmu? Ajukan permintaan rute baru dari aplikasi.'}]},
+  steps:{title:'Tiga Langkah dari Cek Wilayah sampai Sampah Terangkut',items:[{icon:'📍',title:'Cek Wilayah',desc:'Masukkan kota dan kecamatanmu untuk melihat apakah armada sudah melayani rute di sana.'},{icon:'📝',title:'Daftar & Berlangganan',desc:'Pilih paket retribusi sesuai kebutuhan, lalu daftar dalam 2 menit.'},{icon:'✅',title:'Pantau & Bayar',desc:'Lihat posisi armada secara real-time dan bayar tagihan bulanan dari aplikasi.'}]},
+  testimoni:{title:'Dipercaya Warga di Berbagai Wilayah',items:[{text:'Sebelumnya saya sering lupa bayar retribusi karena slipnya hilang. Sekarang semua otomatis lewat aplikasi, tagihan jadi rapi.',name:'Siti Wulandari',role:'Warga Mertoyudan'},{text:'Sebagai ketua RT, saya bisa pantau tagihan seluruh warga dan jadwal armada dalam satu layar. Sangat membantu rapat bulanan.',name:'Hadi Purnomo',role:'Ketua RT 03, Magelang'},{text:'Toko saya butuh pengangkutan rutin. Sejak pakai Armada Bersih, armada selalu datang sesuai estimasi yang muncul di aplikasi.',name:'Rudi Ananto',role:'Pemilik Toko Kelontong'}]},
+  pricing:{title:'Paket Retribusi yang Transparan',packages:[{name:'Rumah Tangga',price:'Rp 25.000',period:'/bln',featured:false,features:['Pengangkutan 2x seminggu','Tagihan elektronik','Notifikasi jadwal','Pelacakan armada real-time'],btn:'Pilih Paket'},{name:'Keluarga & UMKM',price:'Rp 55.000',period:'/bln',featured:true,features:['Pengangkutan 4x seminggu','Tagihan elektronik','Notifikasi jadwal','Pelacakan armada real-time','Prioritas rute'],btn:'Pilih Paket'},{name:'RT/RW & Komunitas',price:'Rp 18.000',period:'/unit/bln',featured:false,features:['Pengangkutan terjadwal kawasan','Dasbor tagihan kolektif','Laporan cakupan wilayah','Pelacakan armada real-time'],btn:'Hubungi Kami'}]},
+  cta:{title:'Wilayahmu Sudah Terjangkau?\nCek Sekarang Juga.',sub:'Bergabung bersama 42.000+ rumah tangga yang sudah merasakan kemudahan tagihan elektronik dan armada yang bisa dilacak.',btn:'Cek Wilayah Saya →'},
+  faq:[{q:'Bagaimana cara mengecek apakah wilayah saya sudah terjangkau armada?',a:'Gunakan fitur "Cek Wilayah" di bagian atas halaman ini. Pilih kota dan kecamatanmu, hasilnya akan muncul dalam hitungan detik.'},{q:'Apa yang terjadi jika wilayah saya belum terjangkau?',a:'Kamu bisa mengajukan permintaan rute baru. Tim kami akan mengevaluasi dan menambahkan armada jika permintaan dari wilayahmu cukup banyak.'},{q:'Apakah tagihan elektronik bisa diunduh sebagai bukti bayar?',a:'Bisa. Setiap transaksi otomatis menghasilkan bukti pembayaran yang bisa diunduh dalam format PDF.'},{q:'Apakah saya bisa melihat posisi armada secara langsung?',a:'Ya, posisi armada ditampilkan secara real-time di peta beserta estimasi waktu kedatangan ke wilayahmu.'},{q:'Apakah ada biaya pendaftaran di awal?',a:'Tidak ada. Kamu hanya membayar tagihan bulanan sesuai paket yang dipilih, tanpa biaya tersembunyi.'}],
+  footer:{tagline:'Memetakan armada, menyederhanakan tagihan — satu wilayah dalam satu waktu.',copy:'© 2026 Armada Bersih. Hak cipta dilindungi.'},
+  wilayah:[{kota:'Kota Magelang',kecamatan:[{nama:'Magelang Tengah',status:'ok',kode:'RT-MGT-02',jadwal:'Selasa, Kamis, Sabtu — 07.00'},{nama:'Magelang Selatan',status:'ok',kode:'RT-MGS-07',jadwal:'Setiap hari — 06.30'},{nama:'Magelang Utara',status:'no',kode:'',jadwal:''}]},{kota:'Kabupaten Magelang',kecamatan:[{nama:'Mertoyudan',status:'ok',kode:'RT-MTY-04',jadwal:'Senin, Rabu, Jumat — 06.00'},{nama:'Tegalrejo',status:'no',kode:'',jadwal:''},{nama:'Sawangan',status:'no',kode:'',jadwal:''},{nama:'Muntilan',status:'ok',kode:'RT-MNT-01',jadwal:'Senin, Kamis — 07.00'}]},{kota:'Kota Semarang',kecamatan:[{nama:'Semarang Tengah',status:'ok',kode:'RT-SMG-03',jadwal:'Setiap hari — 05.30'},{nama:'Banyumanik',status:'ok',kode:'RT-BYM-05',jadwal:'Senin s.d. Sabtu — 06.00'},{nama:'Tembalang',status:'no',kode:'',jadwal:''}]},{kota:'Kota Yogyakarta',kecamatan:[{nama:'Mergangsan',status:'ok',kode:'RT-YGY-06',jadwal:'Selasa, Kamis, Sabtu — 06.30'},{nama:'Gondokusuman',status:'no',kode:'',jadwal:''},{nama:'Umbulharjo',status:'no',kode:'',jadwal:''}]}],
+  colors:{primary:'#123A2C',lime:'#AEE05C',limeDeep:'#7CB342',alert:'#E8593C'}
+};
+
+const COLORS_DEF = {primary:{label:'Warna Utama (Hijau Tua)',key:'primary'},lime:{label:'Warna Lime (Aksen CTA)',key:'lime'},limeDeep:{label:'Warna Lime Dalam',key:'limeDeep'},alert:{label:'Warna Alert / Merah',key:'alert'}};
+
+// ─── STORAGE ────────────────────────────────────────────────────────
+function load(k){try{const v=localStorage.getItem('ab_'+k);return v?JSON.parse(v):null;}catch(e){return null;}}
+function save(k,v){localStorage.setItem('ab_'+k,JSON.stringify(v));}
+function getData(k){return load(k)||JSON.parse(JSON.stringify(DEFAULTS[k]));}
+
+// ─── AUTH ────────────────────────────────────────────────────────────
+function getAdmin(){const u=localStorage.getItem('ab_admin_user');const p=localStorage.getItem('ab_admin_pass');return{user:u||'admin',pass:p||'armada2026'};}
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  const a=getAdmin();
+  if(u===a.user&&p===a.pass){document.getElementById('loginScreen').style.display='none';document.getElementById('adminShell').style.display='block';populateAll();}
+  else{document.getElementById('loginErr').style.display='block';}
+}
+function doLogout(){document.getElementById('adminShell').style.display='none';document.getElementById('loginScreen').style.display='flex';document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';}
+document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+// ─── NAVIGATION ─────────────────────────────────────────────────────
+function nav(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(i=>{if(i.getAttribute('onclick')&&i.getAttribute('onclick').includes("'"+id+"'"))i.classList.add('active');});
+  const titles={dashboard:'Dashboard',hero:'Hero Section',stats:'Statistik',problem:'Problem Section',fitur:'Fitur Unggulan',steps:'Cara Kerja',testimoni:'Testimoni',harga:'Paket Harga',cta:'CTA & Footer',faq:'FAQ',wilayah:'Manajemen Wilayah',warna:'Warna & Tema',password:'Ubah Password'};
+  document.getElementById('topTitle').textContent=titles[id]||id;
+}
+
+// ─── POPULATE ────────────────────────────────────────────────────────
+function populateAll(){
+  populateHero();populateStats();populateProblem();populateFitur();populateSteps();
+  populateTestimoni();populateHarga();populateCta();populateFaq();populateWilayah();populateWarna();
+}
+
+function populateHero(){const d=getData('hero');document.getElementById('h-badge').value=d.badge;document.getElementById('h-title').value=d.title;document.getElementById('h-accent').value=d.accent;document.getElementById('h-subtitle').value=d.subtitle;document.getElementById('h-btn1').value=d.btn1;document.getElementById('h-btn2').value=d.btn2;document.getElementById('h-trust').value=d.trust;}
+
+function populateStats(){
+  const d=getData('stats');
+  document.getElementById('statsForm').innerHTML=d.map((s,i)=>`
+    <div>
+      <div style="font-weight:600;font-size:13px;color:var(--primary);margin-bottom:10px;">Statistik ${i+1}</div>
+      <div class="field"><label>Angka</label><input type="text" id="stat-num-${i}" value="${s.num}"></div>
+      <div class="field"><label>Suffix (contoh: +, /5)</label><input type="text" id="stat-suf-${i}" value="${s.suffix}"></div>
+      <div class="field"><label>Label</label><input type="text" id="stat-lbl-${i}" value="${s.label}"></div>
+    </div>`).join('');
+}
+
+function populateProblem(){
+  const d=getData('problem');
+  document.getElementById('prob-title').value=d.title;
+  document.getElementById('prob-quote').value=d.quote;
+  document.getElementById('probCardsForm').innerHTML=d.cards.map((c,i)=>`
+    <div class="repeater-item">
+      <div class="repeater-header"><span>Kartu ${i+1}</span></div>
+      <div class="grid-3">
+        <div class="field"><label>Ikon</label><input type="text" id="prob-icon-${i}" value="${c.icon}"></div>
+        <div class="field" style="grid-column:span 2"><label>Judul</label><input type="text" id="prob-ctitle-${i}" value="${c.title}"></div>
+      </div>
+      <div class="field"><label>Deskripsi</label><textarea id="prob-desc-${i}">${c.desc}</textarea></div>
+    </div>`).join('');
+}
+
+function populateFitur(){
+  const d=getData('features');
+  document.getElementById('feat-title-inp').value=d.title;
+  renderFeatList(d.items);
+}
+function renderFeatList(items){
+  document.getElementById('featList').innerHTML=items.map((f,i)=>`
+    <div class="repeater-item" id="feat-${i}">
+      <div class="repeater-header"><span>Fitur ${i+1}</span><button class="btn btn-danger btn-sm" onclick="removeFeat(${i})">Hapus</button></div>
+      <div class="grid-3">
+        <div class="field"><label>Ikon</label><input type="text" id="fi-icon-${i}" value="${f.icon}"></div>
+        <div class="field" style="grid-column:span 2"><label>Judul</label><input type="text" id="fi-title-${i}" value="${f.title}"></div>
+      </div>
+      <div class="field"><label>Deskripsi</label><textarea id="fi-desc-${i}">${f.desc}</textarea></div>
+    </div>`).join('');
+}
+function addFeat(){const d=getData('features');d.items.push({icon:'⭐',title:'Fitur Baru',desc:'Deskripsi fitur baru.'});save('features',d);renderFeatList(d.items);}
+function removeFeat(i){const d=getData('features');d.items.splice(i,1);save('features',d);renderFeatList(d.items);}
+
+function populateSteps(){
+  const d=getData('steps');
+  document.getElementById('steps-title-inp').value=d.title;
+  document.getElementById('stepsForm').innerHTML=d.items.map((s,i)=>`
+    <div class="repeater-item">
+      <div class="repeater-header"><span>Langkah ${i+1}</span></div>
+      <div class="grid-3">
+        <div class="field"><label>Ikon</label><input type="text" id="st-icon-${i}" value="${s.icon}"></div>
+        <div class="field" style="grid-column:span 2"><label>Judul</label><input type="text" id="st-title-${i}" value="${s.title}"></div>
+      </div>
+      <div class="field"><label>Deskripsi</label><textarea id="st-desc-${i}">${s.desc}</textarea></div>
+    </div>`).join('');
+}
+
+function populateTestimoni(){
+  const d=getData('testimoni');
+  document.getElementById('test-title-inp').value=d.title;
+  renderTestList(d.items);
+}
+function renderTestList(items){
+  document.getElementById('testList').innerHTML=items.map((t,i)=>`
+    <div class="repeater-item" id="test-${i}">
+      <div class="repeater-header"><span>Testimoni ${i+1}</span><button class="btn btn-danger btn-sm" onclick="removeTest(${i})">Hapus</button></div>
+      <div class="field"><label>Isi Testimoni</label><textarea id="te-text-${i}">${t.text}</textarea></div>
+      <div class="grid-2">
+        <div class="field"><label>Nama</label><input type="text" id="te-name-${i}" value="${t.name}"></div>
+        <div class="field"><label>Peran / Lokasi</label><input type="text" id="te-role-${i}" value="${t.role}"></div>
+      </div>
+    </div>`).join('');
+}
+function addTest(){const d=getData('testimoni');d.items.push({text:'Tuliskan testimoni di sini.',name:'Nama Warga',role:'Kota/Kecamatan'});save('testimoni',d);renderTestList(d.items);}
+function removeTest(i){const d=getData('testimoni');d.items.splice(i,1);save('testimoni',d);renderTestList(d.items);}
+
+function populateHarga(){
+  const d=getData('pricing');
+  document.getElementById('price-title-inp').value=d.title;
+  document.getElementById('pricePkgs').innerHTML=d.packages.map((p,i)=>`
+    <div class="repeater-item">
+      <div class="repeater-header"><span>Paket ${i+1}${p.featured?' ✦ Featured':''}</span></div>
+      <div class="grid-3">
+        <div class="field"><label>Nama Paket</label><input type="text" id="pkg-name-${i}" value="${p.name}"></div>
+        <div class="field"><label>Harga</label><input type="text" id="pkg-price-${i}" value="${p.price}"></div>
+        <div class="field"><label>Periode</label><input type="text" id="pkg-period-${i}" value="${p.period}"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Teks Tombol</label><input type="text" id="pkg-btn-${i}" value="${p.btn}"></div>
+        <div class="field"><label>Featured?</label>
+          <select id="pkg-feat-${i}"><option value="0"${!p.featured?' selected':''}>Tidak</option><option value="1"${p.featured?' selected':''}>Ya</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Fitur (satu per baris)</label><textarea id="pkg-feats-${i}" style="min-height:100px;">${p.features.join('\n')}</textarea></div>
+    </div>`).join('');
+}
+
+function populateCta(){
+  const cta=getData('cta');const f=getData('footer');const b=getData('brand');
+  document.getElementById('cta-title-inp').value=cta.title;
+  document.getElementById('cta-sub-inp').value=cta.sub;
+  document.getElementById('cta-btn-inp').value=cta.btn;
+  document.getElementById('footer-tagline-inp').value=f.tagline;
+  document.getElementById('footer-copy-inp').value=f.copy;
+  document.getElementById('brand-inp').value=b;
+}
+
+function populateFaq(){
+  const d=getData('faq');
+  renderFaqList(d);
+}
+function renderFaqList(items){
+  document.getElementById('faqForm').innerHTML=items.map((f,i)=>`
+    <div class="repeater-item" id="faq-${i}">
+      <div class="repeater-header"><span>FAQ ${i+1}</span><button class="btn btn-danger btn-sm" onclick="removeFaq(${i})">Hapus</button></div>
+      <div class="field"><label>Pertanyaan</label><input type="text" id="fq-q-${i}" value="${f.q.replace(/"/g,'&quot;')}"></div>
+      <div class="field"><label>Jawaban</label><textarea id="fq-a-${i}">${f.a}</textarea></div>
+    </div>`).join('');
+}
+function addFaq(){const d=getData('faq');d.push({q:'Pertanyaan baru?',a:'Jawaban baru.'});save('faq',d);renderFaqList(d);}
+function removeFaq(i){const d=getData('faq');d.splice(i,1);save('faq',d);renderFaqList(d);}
+
+function populateWilayah(){
+  const d=getData('wilayah');
+  renderWilayahBlocks(d);
+}
+function renderWilayahBlocks(data){
+  document.getElementById('wilayahBlocks').innerHTML=data.map((w,wi)=>`
+    <div class="wilayah-kota-block">
+      <div class="wkota-header" onclick="toggleKota(${wi})">
+        <span>📍 ${w.kota}</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();removeKota(${wi})">Hapus Kota</button>
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();addKecamatan(${wi})">+ Kecamatan</button>
+        </div>
+      </div>
+      <div class="wkota-body" id="kota-body-${wi}">
+        <div class="field"><label>Nama Kota/Kabupaten</label><input type="text" id="kota-name-${wi}" value="${w.kota}" style="max-width:320px;"></div>
+        <div style="display:grid;grid-template-columns:1fr 100px 1fr 1fr auto;gap:10px;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid var(--line);">
+          <span style="font-size:12px;color:var(--ink-soft);font-weight:600;">Kecamatan</span>
+          <span style="font-size:12px;color:var(--ink-soft);font-weight:600;">Status</span>
+          <span style="font-size:12px;color:var(--ink-soft);font-weight:600;">Kode Rute</span>
+          <span style="font-size:12px;color:var(--ink-soft);font-weight:600;">Jadwal</span>
+          <span></span>
+        </div>
+        ${w.kecamatan.map((k,ki)=>`
+          <div class="wkec-row">
+            <input type="text" id="kec-nama-${wi}-${ki}" value="${k.nama}" placeholder="Nama Kecamatan">
+            <select id="kec-stat-${wi}-${ki}">
+              <option value="ok"${k.status==='ok'?' selected':''}>✓ OK</option>
+              <option value="no"${k.status==='no'?' selected':''}>✗ Belum</option>
+            </select>
+            <input type="text" id="kec-kode-${wi}-${ki}" value="${k.kode||''}" placeholder="RT-XXX-00">
+            <input type="text" id="kec-jadwal-${wi}-${ki}" value="${k.jadwal||''}" placeholder="Senin, Rabu — 06.00">
+            <button class="btn btn-danger btn-sm" onclick="removeKec(${wi},${ki})">×</button>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+function toggleKota(i){const b=document.getElementById('kota-body-'+i);b.style.display=b.style.display==='none'?'block':'none';}
+function addKota(){const d=getData('wilayah');d.push({kota:'Kota/Kabupaten Baru',kecamatan:[{nama:'Kecamatan 1',status:'no',kode:'',jadwal:''}]});save('wilayah',d);renderWilayahBlocks(d);}
+function removeKota(wi){const d=getData('wilayah');d.splice(wi,1);save('wilayah',d);renderWilayahBlocks(d);}
+function addKecamatan(wi){const d=getData('wilayah');d[wi].kecamatan.push({nama:'Kecamatan Baru',status:'no',kode:'',jadwal:''});save('wilayah',d);renderWilayahBlocks(d);}
+function removeKec(wi,ki){const d=getData('wilayah');d[wi].kecamatan.splice(ki,1);save('wilayah',d);renderWilayahBlocks(d);}
+
+function populateWarna(){
+  const d=getData('colors');
+  document.getElementById('colorForm').innerHTML=Object.entries(COLORS_DEF).map(([k,v])=>`
+    <div class="swatch-row">
+      <label>${v.label}</label>
+      <input type="color" id="col-picker-${k}" value="${d[k]}" oninput="syncHex('${k}')">
+      <input type="text" class="hex-input" id="col-hex-${k}" value="${d[k]}" oninput="syncPicker('${k}')">
+    </div>`).join('');
+}
+function syncHex(k){document.getElementById('col-hex-'+k).value=document.getElementById('col-picker-'+k).value;}
+function syncPicker(k){const v=document.getElementById('col-hex-'+k).value;if(/^#[0-9A-Fa-f]{6}$/.test(v))document.getElementById('col-picker-'+k).value=v;}
+function resetColors(){save('colors',DEFAULTS.colors);populateWarna();showToast('Warna direset ke default!');}
+
+// ─── SAVE ALL ────────────────────────────────────────────────────────
+function saveAll(){
+  // Hero
+  save('hero',{badge:v('h-badge'),title:v('h-title'),accent:v('h-accent'),subtitle:v('h-subtitle'),btn1:v('h-btn1'),btn2:v('h-btn2'),trust:v('h-trust')});
+  // Stats
+  const stats=getData('stats').map((_,i)=>({num:v('stat-num-'+i),suffix:v('stat-suf-'+i),label:v('stat-lbl-'+i)}));save('stats',stats);
+  // Problem
+  const probCards=getData('problem').cards.map((_,i)=>({icon:v('prob-icon-'+i),title:v('prob-ctitle-'+i),desc:v('prob-desc-'+i)}));
+  save('problem',{title:v('prob-title'),quote:v('prob-quote'),cards:probCards});
+  // Features
+  const feats=getData('features');
+  feats.title=v('feat-title-inp');
+  feats.items=feats.items.map((_,i)=>({icon:v('fi-icon-'+i),title:v('fi-title-'+i),desc:v('fi-desc-'+i)}));
+  save('features',feats);
+  // Steps
+  const steps=getData('steps');
+  steps.title=v('steps-title-inp');
+  steps.items=steps.items.map((_,i)=>({icon:v('st-icon-'+i),title:v('st-title-'+i),desc:v('st-desc-'+i)}));
+  save('steps',steps);
+  // Testimoni
+  const tests=getData('testimoni');
+  tests.title=v('test-title-inp');
+  tests.items=tests.items.map((_,i)=>({text:v('te-text-'+i),name:v('te-name-'+i),role:v('te-role-'+i)}));
+  save('testimoni',tests);
+  // Pricing
+  const pricing=getData('pricing');
+  pricing.title=v('price-title-inp');
+  pricing.packages=pricing.packages.map((_,i)=>({name:v('pkg-name-'+i),price:v('pkg-price-'+i),period:v('pkg-period-'+i),featured:document.getElementById('pkg-feat-'+i).value==='1',features:v('pkg-feats-'+i).split('\n').filter(Boolean),btn:v('pkg-btn-'+i)}));
+  save('pricing',pricing);
+  // CTA
+  save('cta',{title:v('cta-title-inp'),sub:v('cta-sub-inp'),btn:v('cta-btn-inp')});
+  save('footer',{tagline:v('footer-tagline-inp'),copy:v('footer-copy-inp')});
+  save('brand',v('brand-inp'));
+  // FAQ
+  const faqData=getData('faq').map((_,i)=>({q:v('fq-q-'+i),a:v('fq-a-'+i)}));save('faq',faqData);
+  // Wilayah
+  const wData=getData('wilayah').map((w,wi)=>({
+    kota:v('kota-name-'+wi)||w.kota,
+    kecamatan:w.kecamatan.map((_,ki)=>({nama:v('kec-nama-'+wi+'-'+ki),status:document.getElementById('kec-stat-'+wi+'-'+ki).value,kode:v('kec-kode-'+wi+'-'+ki),jadwal:v('kec-jadwal-'+wi+'-'+ki)}))
+  }));save('wilayah',wData);
+  // Colors
+  const cols={};Object.keys(COLORS_DEF).forEach(k=>{cols[k]=v('col-hex-'+k)||v_color('col-picker-'+k);});save('colors',cols);
+  showToast('✓ Semua perubahan berhasil disimpan!');
+}
+
+function v(id){const el=document.getElementById(id);return el?el.value:'';}
+function v_color(id){const el=document.getElementById(id);return el?el.value:'';}
+
+function savePassword(){
+  const u=v('new-user').trim();const p=v('new-pass');const p2=v('new-pass2');
+  const msg=document.getElementById('passMsg');
+  if(!u||!p){msg.style.color='var(--alert)';msg.textContent='Username dan password tidak boleh kosong.';return;}
+  if(p!==p2){msg.style.color='var(--alert)';msg.textContent='Konfirmasi password tidak cocok.';return;}
+  localStorage.setItem('ab_admin_user',u);localStorage.setItem('ab_admin_pass',p);
+  msg.style.color='var(--lime-deep)';msg.textContent='✓ Kredensial berhasil disimpan.';
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg||'✓ Tersimpan!';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>
